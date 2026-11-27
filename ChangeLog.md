@@ -26,4 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `-a claude-code -a codex -a antigravity`, or one), the one-line shell installer, or a git clone.
 - Promo images (`assets/promo/`: 1200×675, 1080×1350, 1280×640 social preview) rendered from
   `promo.html` by `render.sh`; README hero image, English summary and FAQ.
+- KohakuTerrarium support: a KohakuTerrarium creature can be the orchestrator (it discovers the skill
+  in `~/.claude/skills` / `~/.agents/skills`; verified with KohakuTerrarium 2.2.4 + kt-biome 4.1.0),
+  and `scripts/install.sh -t kohakuterrarium` installs to `~/.kohakuterrarium/skills/`.
+- English `README.md` and Traditional Chinese `README.zh-TW.md`.
 - `preflight.sh`, `brief.sh`, `scripts/validate.sh`, CI.

@@ -1,152 +1,206 @@
-# agy-codex-claude-develop — Gemini 發想、GPT 規劃、Claude 實作的多 AI 開發 Skill
+# agy-codex-claude-develop: ideate with Gemini, plan with GPT, build with Claude
 
-![Ideate with Gemini, plan with GPT, build with Claude — orchestrated through pairmux](assets/promo/og-1280x640.png)
+**English** · [繁體中文](README.zh-TW.md)
+
+![Ideate with Gemini, plan with GPT, build with Claude, orchestrated through pairmux](assets/promo/og-1280x640.png)
 
 [![CI](https://github.com/treeleaves30760/agy-codex-claude-develop-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/treeleaves30760/agy-codex-claude-develop-skills/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-8b5cf6)
+![Works with KohakuTerrarium](https://img.shields.io/badge/works%20with-KohakuTerrarium-2ea44f)
 
-一個開源的 [Agent Skill](https://agentskills.io)（`SKILL.md`）：用 [pairmux](https://pairmux.treeleaves30760.com)
-開三個真實終端，讓三個 AI coding agent 接力完成一個開發需求——**Antigravity（Gemini 4）發想、
-GPT‑6.2‑Astra 規劃與審查、Claude Opus 5.5 實作**。你只要選點子、核准計畫；任何一個終端都能隨時接手。
-支援 Claude Code、Codex CLI、Antigravity CLI 當 orchestrator。
+An open-source [Agent Skill](https://agentskills.io) (`SKILL.md`) for **multi-agent software development**.
+Three coding agents hand one feature down the line, each in its own real terminal opened by
+[pairmux](https://pairmux.treeleaves30760.com):
 
-> **English** — A multi-agent development workflow skill. Antigravity CLI (Gemini 4 Neon/Carbon)
-> brainstorms approaches, GPT‑6.2‑Astra (via `alc claude --codex`) writes the implementation plan and
-> reviews the diff, and Claude Code on Opus 5.5 implements it — each in its own real terminal driven by
-> pairmux, with human-in-the-loop gates and live takeover. Official CLIs, your own logins, no API
-> scraping. Install: `npx skills add treeleaves30760/agy-codex-claude-develop-skills`.
+1. **Antigravity CLI (Gemini 4 Neon/Carbon)** brainstorms the approaches.
+2. **GPT‑6.2‑Astra** (through `alc claude --codex`) writes the implementation plan and later reviews the diff.
+3. **Claude Code on Opus 5.5** implements the plan and runs the tests.
 
-## 快速開始
+You pick an idea and approve the plan. You can also attach to any of the three terminals and take
+over at any moment. The orchestrator can be Claude Code, Codex CLI, Antigravity, or a
+[KohakuTerrarium](#use-it-from-kohakuterrarium) creature.
 
-### 1. 安裝 skill
+## Quick start
 
-任選一種。**預設裝到全部**（Claude Code、Codex、Antigravity），也可以只指定其中一個。
+### 1. Install the skill
 
-**A. npx skills**（[vercel-labs/skills](https://github.com/vercel-labs/skills)，需 Node.js）
+Choose one method. By default each one installs the skill for **every agent** it finds; you can also
+name a single agent.
+
+**A. npx skills** ([vercel-labs/skills](https://github.com/vercel-labs/skills), needs Node.js)
 
 ```bash
-# 全部：Claude Code + Codex + Antigravity
+# All: Claude Code + Codex + Antigravity (KohakuTerrarium reads the same folders)
 npx skills add treeleaves30760/agy-codex-claude-develop-skills -g -a claude-code -a codex -a antigravity -y
 
-# 只裝一個（換成 codex 或 antigravity）
+# Just one (or codex / antigravity)
 npx skills add treeleaves30760/agy-codex-claude-develop-skills -g -a claude-code -y
 ```
 
-`-g` 裝到使用者層級（省略則裝進目前專案）；`--copy` 改用複製而非 symlink；`--all` 會裝到 npx skills 支援的所有 agent。
+Flags: `-g` installs for your user instead of only the current project, `--copy` copies the files
+instead of symlinking them, and `--all` targets every agent that npx skills supports.
 
-**B. 一行 shell 安裝**（不需 Node.js）
+**B. One-line shell installer** (no Node.js needed)
 
 ```bash
-# 全部（偵測到的 agent）
+# All detected agents
 curl -fsSL https://raw.githubusercontent.com/treeleaves30760/agy-codex-claude-develop-skills/main/scripts/install.sh | sh
 
-# 只裝一個（claude-code / codex / agy）
+# Just one: claude-code / codex / agy / kohakuterrarium
 curl -fsSL https://raw.githubusercontent.com/treeleaves30760/agy-codex-claude-develop-skills/main/scripts/install.sh | sh -s -- -t claude-code
 ```
 
-**C. git clone**（想追最新版或改 skill）
+**C. git clone** (to track main or hack on the skill)
 
 ```bash
 git clone https://github.com/treeleaves30760/agy-codex-claude-develop-skills
 cd agy-codex-claude-develop-skills
-scripts/install.sh            # 全部；-t claude-code|codex|agy 指定一個；--link 以 symlink 追蹤 checkout
+scripts/install.sh            # all; -t <agent> for one; --link to symlink this checkout
 ```
 
-| agent | 安裝位置 |
-|-------|----------|
+| agent | install location |
+|-------|------------------|
 | Claude Code | `~/.claude/skills/agy-codex-claude-develop/` |
 | Codex CLI | `~/.agents/skills/agy-codex-claude-develop/` |
-| Antigravity（agy） | `~/.gemini/config/skills/agy-codex-claude-develop/` |
+| Antigravity (agy) | `~/.gemini/config/skills/agy-codex-claude-develop/` |
+| KohakuTerrarium | reads `~/.claude/skills` and `~/.agents/skills` directly; `-t kohakuterrarium` installs to `~/.kohakuterrarium/skills/` |
 
-建議一併安裝 pairmux 本身的 skill，讓 orchestrator 熟悉 pairmux 操作：
-`npx skills add treeleaves30760/pairmux-skills -g -a claude-code -a codex -a antigravity -y`（或 `pairmux skill install -t all`）。
+We also recommend installing pairmux's own skill so the orchestrator knows how to use pairmux:
+`npx skills add treeleaves30760/pairmux-skills -g -a claude-code -a codex -a antigravity -y`
+(or `pairmux skill install -t all`).
 
-### 2. 確認工具都在
+### 2. Check your tools
 
 ```bash
-~/.claude/skills/agy-codex-claude-develop/scripts/preflight.sh   # 只檢查，不會替你安裝或登入
+~/.claude/skills/agy-codex-claude-develop/scripts/preflight.sh   # checks only; never installs or logs in
 ```
 
-需要：pairmux ≥ 1.6.0（`uv tool install pairmux`）、`agy`（已登入 Google）、`alc`（已設定 Codex profile，
-`alc models` 列得出 GPT 模型）、Claude Code（帳號可用 Opus 5.5）、git。
+You need:
+- pairmux ≥ 1.6.0 (`uv tool install pairmux`)
+- `agy`, signed in to Google
+- `alc` with a Codex profile (`alc models` must list the GPT models)
+- Claude Code with Opus 5.5 access
+- git
 
-### 3. 啟動
+### 3. Run it
 
-在你的專案目錄開啟 orchestrator agent（例如 `claude`），直接說：
+Open your orchestrator agent in the project directory (for example `claude`) and say:
 
-> 用 agy-codex-claude-develop 幫我在這個 repo 加上 ○○，驗收條件是 △△。
+> Use agy-codex-claude-develop to add ○○ to this repo. Acceptance: △△.
 
-想指定模型就一起說：
+To choose the models yourself, put them in the same request:
 
-> 用 agy-codex-claude-develop 做 ○○；發想用 gemini-4-carbon-high，規劃用 gpt-6.2-astra xhigh。
+> Use agy-codex-claude-develop for ○○; ideate with gemini-4-carbon-high, plan with gpt-6.2-astra at xhigh.
 
-沒指定時 orchestrator 會先問一次，預設值如下。
+If you name no models, the orchestrator asks you once before it starts and offers these defaults:
 
-## 流程
+| stage | tool | default | your choices | output |
+|-------|------|---------|--------------|--------|
+| 1 ideate | Antigravity CLI `agy` | `gemini-4-neon-high` | `gemini-4-neon-{low,medium,high,xhigh}`, `gemini-4-carbon-{low,medium,high}` | `01-ideas.md`: 3–5 approaches, comparison, recommendation |
+| 2 plan | `alc claude --codex` | `gpt-6.2-astra`, effort `max` | any model and effort in `alc models` | `02-plan.md`: steps, files, test commands, acceptance, risks |
+| 3 build | Claude Code | `claude-opus-5-5`, effort `medium` | any Claude model and effort | code + `03-implementation.md` |
+| 4 review | the planner | on | can be turned off | `04-review.md`: BLOCKING/NIT findings, at most 2 fix rounds |
+
+The launch scripts read your choices from environment variables: `ACC_AGY_MODEL`, `ACC_AGY_EFFORT`,
+`ACC_PLANNER_MODEL`, `ACC_PLANNER_EFFORT`, `ACC_IMPL_MODEL` and `ACC_IMPL_EFFORT` (see
+[launch.md](skills/agy-codex-claude-develop/references/launch.md)).
+
+## How it works
 
 ```text
-            你（人類）── 選模型、選點子、核准計畫；隨時可 pairmux attach 接手
-                │
-         Orchestrator（載入本 skill 的 agent）
-          │ pairmux new / send / watch            ▲ pairmux report
-  ┌───────┼──────────────────────┬────────────────┘
-  ▼       ▼                      ▼
-ideate   plan                   build
-agy      alc claude --codex     claude（Opus 5.5, medium）
-發想 →   規劃（GPT）→ 審查       實作
+            you ── pick models, pick an idea, approve the plan; pairmux attach anytime
+             │
+      orchestrator (any agent with this skill: Claude Code, Codex, agy, a KohakuTerrarium creature)
+       │ pairmux new / send / watch            ▲ pairmux report
+  ┌────┼──────────────────────┬────────────────┘
+  ▼    ▼                      ▼
+ideate plan                   build
+agy    alc claude --codex     claude (Opus 5.5, medium)
   └──── .acc/<run>/01-ideas.md → 02-plan.md → 03-implementation.md → 04-review.md
 ```
 
-| 階段 | 工具 | 預設模型 | 可選 | 產出 |
-|------|------|----------|------|------|
-| 1 發想 | Antigravity CLI `agy` | `gemini-4-neon-high` | `gemini-4-neon-{low,medium,high,xhigh}`、`gemini-4-carbon-{low,medium,high}` | `01-ideas.md`：3–5 個方案、比較表、建議 |
-| 2 規劃 | `alc claude --codex` | `gpt-6.2-astra`，effort `max` | `alc models` 列出的任一模型與 effort | `02-plan.md`：步驟、檔案、測試指令、驗收、風險 |
-| 3 實作 | Claude Code | `claude-opus-5-5`，effort `medium` | 任一 Claude 模型／effort | 程式碼 ＋ `03-implementation.md` |
-| 4 審查 | 同一個 planner | — | 可關閉 | `04-review.md`：BLOCKING／NIT，最多兩輪修正 |
+- **Official interactive CLIs, your own logins.** pairmux types into the three terminals and reads their
+  screens for you, the same as working in three terminal tabs yourself. The skill forbids reading or
+  copying tokens, calling provider APIs directly, and automating logins. Login and credential screens
+  are handed back to you (`pairmux wait --human`).
+- **Control flows down, results flow up.** The three agents never talk to each other. The orchestrator
+  relays everything between them, and each agent reports back only with `pairmux report`.
+- **Pinned and verified models.** The `launch-*.sh` scripts set the model, and they unset environment
+  variables that would silently swap it, such as `ANTHROPIC_BASE_URL` and `ANTHROPIC_MODEL` inherited
+  when you run inside `alc`. The orchestrator checks the model in each agent's banner before it sends
+  any work.
+- **Files are the hand-off.** Every artifact ends with `<!-- acc:done -->`. A report only points to the
+  file; the orchestrator reads it and runs the tests itself.
+- **Limits.** The human gates are on by default. Only the implementer edits source code, and the
+  number of question rounds and fix rounds is capped.
 
-選擇會以環境變數傳給啟動腳本：`ACC_AGY_MODEL`、`ACC_AGY_EFFORT`、`ACC_PLANNER_MODEL`、`ACC_PLANNER_EFFORT`、
-`ACC_IMPL_MODEL`、`ACC_IMPL_EFFORT`（見 [launch.md](skills/agy-codex-claude-develop/references/launch.md)）。
+## Use it from KohakuTerrarium
 
-## 設計原則
+[**KohakuTerrarium**](https://github.com/Kohaku-Lab/KohakuTerrarium) (生態瓶, "the terrarium") is a
+framework for building and composing agents, called *creatures*. It comes with a CLI, a TUI, a web
+dashboard, and a desktop app. This skill lets a KohakuTerrarium creature act as the orchestrator, so
+you can keep using the coding agents you already know (Claude Code, Codex, Antigravity) inside a
+terrarium workflow. Each of those agents keeps its own native TUI in a pairmux terminal that you can
+watch or take over.
 
-- **全部是官方互動式 CLI，用你自己的登入**。pairmux 只是替你在三個終端打字、讀畫面，跟你自己開三個 tab
-  手動操作是同一件事；skill 明令不得讀取／複製 token、不得直接打 provider API、不得自動化登入。
-  登入／憑證畫面一律交還給人（`pairmux wait --human`）。
-- **控制只往下、結果只往上**：三個 agent 彼此不直接溝通，全部經 orchestrator 轉送；agent 只用
-  `pairmux report` 回報。隨時可以 `pairmux attach build`（或 `pairmux tui`）接手。
-- **模型釘死並在畫面上驗證**：`launch-*.sh` 指定模型，並清掉會偷換模型的環境變數（例如在 `alc` 裡跑時
-  繼承的 `ANTHROPIC_BASE_URL`/`ANTHROPIC_MODEL`）；送工作前 orchestrator 必須在 banner 確認模型。
-- **檔案是交接介面**：每份產出以 `<!-- acc:done -->` 結尾；報告只是指標，orchestrator 自己讀檔、自己跑測試。
-- **人類關卡預設開啟**；單一寫入者（只有 implementer 改原始碼）；問答與修正回合都有上限。
+```bash
+uv tool install kohakuterrarium        # or: pip install kohakuterrarium
+kt install @kt-biome                   # official creature pack
+kt run @kt-biome/creatures/swe --llm codex/gpt-6.1-sol
+# then: "Use agy-codex-claude-develop to add ○○ to this repo."
+```
 
-## 已知行為（實測：pairmux 1.6.0、agy 1.5.18、Claude Code 2.1.332）
+- **Nothing extra to install.** KohakuTerrarium discovers skills in `~/.claude/skills`, `~/.agents/skills`,
+  `~/.kohakuterrarium/skills` and the project's `.kt/skills`.
+- **Tested** with KohakuTerrarium 2.2.4 and kt-biome 4.1.0. The `swe` creature ran `preflight.sh`,
+  opened Claude Code in a pairmux terminal, read "Opus 5.5 with medium effort" from its banner, and
+  closed it again.
+- **Who it's for.** If you like KohakuTerrarium's orchestration but prefer the classic TUIs for the
+  actual coding, the creature plans the work and the agents you already trust write the code. You can
+  run `pairmux attach build` (or open `pairmux tui`) at any time.
+- **Shell timeouts.** Give the creature's `bash` tool a timeout longer than the `watch-stage.sh` budget,
+  or ask it to watch in shorter slices.
+- **Driving KohakuTerrarium itself through pairmux.** If you run `kt` inside pairmux, send the text and
+  the Enter key in separate calls: `pairmux send kt --text "…"`, then `pairmux send kt --key Enter`.
 
-- TUI 的權限／信任對話框不會讓 pairmux 進入 idle，重繪又會把文字切碎使 `--pattern` 抓不到，所以等待用
-  `scripts/watch-stage.sh`：分段 `wait --note`，段與段之間檢查 `peek --screen`。
-- `pairmux report` 的 note 要等 orchestrator 下次 `send` 給該終端才算已讀；先 send 再 watch。
-- agy 的 sandbox 會擋 pairmux socket，第一次 `pairmux report` 會詢問，選「本對話允許 `pairmux` 開頭指令」。
+## Observed behaviour
+
+Tested with pairmux 1.6.0, agy 1.5.18 and Claude Code 2.1.332.
+
+- **Waiting.** While an agent TUI shows a permission or trust dialog, pairmux does not report it as idle.
+  The redraws also split the dialog text, so `--pattern` can't match it. The skill therefore waits with
+  `scripts/watch-stage.sh`, which blocks on `wait --note` in slices and checks `peek --screen` between
+  them.
+- **Repeated reports.** A `pairmux report` note stays unread until the orchestrator's next `send` to that
+  terminal. Send the next instruction before watching again, or you will get the same report twice.
+- **agy permission prompt.** agy's sandbox blocks the pairmux socket, so agy asks before its first
+  `pairmux report`. Choose "allow commands starting with `pairmux` for this conversation".
 
 ## FAQ
 
-**這跟直接叫一個 agent 做完有什麼不同？** 三個不同廠牌的模型各做最擅長的事，而且彼此交叉檢查：GPT 審查
-Claude 寫的 diff（實測抓到 Unicode 大小寫轉換的 bug 並退回修正）。每一步都有落地檔案，可追溯、可重跑。
+**How is this different from one agent doing everything?** Models from three different vendors each do
+what they are best at, and they check each other's work. In testing, GPT's review caught a Unicode
+case-folding bug in Claude's diff, which was sent back and fixed. Every step leaves a file, so a run
+can be traced and repeated.
 
-**會違反各家服務條款嗎？** 本 skill 只透過各家官方 CLI、以你本人的登入、在你自己的機器上互動使用，
-等同你自己開三個終端 tab 操作；不擷取 token、不直接呼叫 API、不共用帳號。請自行確認並遵守各服務條款與用量限制。
+**Does this break any terms of service?** The skill uses each vendor's official CLI, interactively, with
+your own login, on your own machine. That is the same as you working in three terminal tabs. It does
+not extract tokens, call APIs directly, or share accounts. Check and follow each provider's terms and
+usage limits yourself.
 
-**一定要三個工具都有嗎？** 是。缺任何一個 `preflight.sh` 會直接告訴你缺什麼；模型可以換，工具角色不變。
+**Do I need all three tools?** Yes. `preflight.sh` tells you exactly what is missing. You can swap the
+models, but each stage keeps its tool.
 
-**Does it work with Codex or Antigravity as the orchestrator?** Yes — any agent that reads `SKILL.md`
-and can run shell commands. It is tested with Claude Code as the orchestrator.
+**Which orchestrators are supported?** Any agent that reads `SKILL.md` and can run shell commands. The
+skill is tested with Claude Code and KohakuTerrarium as the orchestrator.
 
-## 開發
+## Development
 
 ```bash
-git clone https://github.com/treeleaves30760/agy-codex-claude-develop-skills && cd agy-codex-claude-develop-skills
-scripts/install.sh --link    # 以 symlink 安裝，改 checkout 立即生效
-assets/promo/render.sh       # 重新產生宣傳圖（需 Google Chrome）
-scripts/validate.sh          # frontmatter、描述 ≤1024 字元、SKILL.md ≤220 行、連結、shell 語法、brief 格式
+scripts/install.sh --link    # symlink install; edits take effect immediately
+assets/promo/render.sh       # re-render the promo images (needs Google Chrome)
+scripts/validate.sh          # frontmatter, description ≤1024 chars, SKILL.md ≤220 lines, links, shell syntax, briefs
 ```
 
 ## License
