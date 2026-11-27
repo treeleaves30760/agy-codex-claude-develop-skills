@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>agy-codex-claude-develop promo</title>
+<!-- Render: Chrome headless, see assets/promo/render.sh. Layout picked by #land | #port | #og. -->
+<style>
+  :root {
+    --bg: #0a0d14; --panel: #111722; --panel2: #0d121b; --line: #222b3a;
+    --text: #e8edf5; --muted: #8b97ab; --dim: #5b667a;
+    --gem: #5b8cff; --gem2: #9b6bff;    /* ideate  */
+    --gpt: #19c39c; --gpt2: #0ea5e9;    /* plan    */
+    --cla: #f08a4b; --cla2: #f5b76b;    /* build   */
+    --sans: "SF Pro Display", -apple-system, "PingFang TC", "Helvetica Neue", sans-serif;
+    --mono: "SF Mono", Menlo, "PingFang TC", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    overflow: hidden; position: relative; -webkit-font-smoothing: antialiased;
+  }
+  .bg::before {           /* faint grid */
+    content: ""; position: absolute; inset: 0;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 44px 44px; opacity: .35;
+    mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 75%);
+  }
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .32; }
+  .g1 { background: var(--gem2); } .g2 { background: var(--gpt); } .g3 { background: var(--cla); }
+
+  .wrap { position: relative; height: 100%; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .pill {
+    font: 600 15px/1 var(--mono); color: var(--muted); letter-spacing: .02em;
+    border: 1px solid var(--line); background: rgba(17,23,34,.7); border-radius: 999px; padding: 9px 14px;
+  }
+  .pill b { color: var(--text); font-weight: 600; }
+  h1 { font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; }
+  h1 .a { background: linear-gradient(90deg, var(--gem), var(--gem2)); -webkit-background-clip: text; color: transparent; }
+  h1 .b { background: linear-gradient(90deg, var(--gpt), var(--gpt2)); -webkit-background-clip: text; color: transparent; }
+  h1 .c { background: linear-gradient(90deg, var(--cla), var(--cla2)); -webkit-background-clip: text; color: transparent; }
+  .sub { color: var(--muted); font-weight: 500; }
+  .sub em { color: var(--text); font-style: normal; }
+
+  .flow { display: flex; align-items: stretch; }
+  .card {
+    flex: 1; min-width: 0; background: linear-gradient(180deg, var(--panel), var(--panel2));
+    border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+    position: relative;
+  }
+  .card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; }
+  .card.i::before { background: linear-gradient(90deg, var(--gem), var(--gem2)); }
+  .card.p::before { background: linear-gradient(90deg, var(--gpt), var(--gpt2)); }
+  .card.b::before { background: linear-gradient(90deg, var(--cla), var(--cla2)); }
+  .bar { display: flex; align-items: center; gap: 7px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #2b3444; }
+  .bar .t { margin-left: 8px; font: 600 13px/1 var(--mono); color: var(--muted); }
+  .body { padding: 14px 16px 16px; font: 500 14px/1.6 var(--mono); color: var(--muted); }
+  .step { font: 700 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+  .i .step { color: var(--gem); } .p .step { color: var(--gpt); } .b .step { color: var(--cla); }
+  .role { font: 800 26px/1.15 var(--sans); color: var(--text); margin: 8px 0 2px; letter-spacing: -.01em; }
+  .zh { font: 600 15px/1.3 var(--sans); color: var(--muted); margin-bottom: 10px; }
+  .model { display: inline-block; font: 600 13px/1 var(--mono); padding: 6px 9px; border-radius: 7px; margin-bottom: 10px; }
+  .i .model { background: rgba(91,140,255,.12); color: #9db8ff; }
+  .p .model { background: rgba(25,195,156,.12); color: #6fe3c4; }
+  .b .model { background: rgba(240,138,75,.13); color: #ffb98c; }
+  .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ok { color: #7ee2a8; }
+  .arrow { display: flex; align-items: center; justify-content: center; color: var(--dim); font: 700 22px/1 var(--mono); }
+
+  .human {
+    display: flex; align-items: center; gap: 12px; color: var(--muted); font-weight: 500;
+  }
+  .human .face {
+    flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: #1a2230; border: 1px solid var(--line); font-size: 18px;
+  }
+  .human b { color: var(--text); font-weight: 650; }
+  .cmd {
+    font: 600 17px/1 var(--mono); color: var(--text); background: #0f1520; border: 1px solid #2a3547;
+    border-radius: 12px; padding: 15px 18px; white-space: nowrap; overflow: hidden;
+  }
+  .cmd .pr { color: var(--gpt); margin-right: 10px; }
+  .cmd .pk { color: #9db8ff; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .repo { font: 600 15px/1 var(--mono); color: var(--muted); }
+  .repo b { color: var(--text); }
+
+  /* ---------- landscape 1200x675 (X / Threads / OG) ---------- */
+  body.land .wrap, body.og .wrap { padding: 44px 52px 40px; gap: 24px; }
+  body.land h1, body.og h1 { font-size: 58px; }
+  body.land .sub, body.og .sub { font-size: 21px; margin-top: 12px; }
+  body.land .flow, body.og .flow { gap: 0; }
+  body.land .arrow, body.og .arrow { width: 36px; }
+  body.land .g1 { width: 420px; height: 420px; left: -120px; top: 260px; }
+  body.land .g2 { width: 380px; height: 380px; left: 420px; top: 380px; opacity: .22; }
+  body.land .g3 { width: 420px; height: 420px; right: -140px; top: -120px; }
+  body.og .wrap { padding: 36px 56px 34px; gap: 18px; }
+  body.og .human { display: none; }
+  body.og h1 { font-size: 54px; }
+  body.og .g1 { width: 420px; height: 420px; left: -120px; top: 240px; }
+  body.og .g2 { width: 380px; height: 380px; left: 460px; top: 360px; opacity: .22; }
+  body.og .g3 { width: 420px; height: 420px; right: -140px; top: -120px; }
+
+  /* ---------- portrait 1080x1350 (Threads / IG) ---------- */
+  body.port .wrap { padding: 60px 64px 56px; gap: 26px; }
+  body.port h1 { font-size: 88px; }
+  body.port .sub { font-size: 29px; line-height: 1.45; margin-top: 22px; }
+  body.port .flow { flex-direction: column; gap: 0; }
+  body.port .arrow { height: 34px; transform: rotate(90deg); }
+  body.port .body { display: grid; grid-template-columns: 1fr auto; column-gap: 20px; align-items: end; }
+  body.port .body > .step, body.port .body > .role, body.port .body > .zh { grid-column: 1; }
+  body.port .body > .model { grid-column: 2; grid-row: 2; justify-self: end; margin: 0; }
+  body.port .body > .ln { grid-column: 2; grid-row: 3; justify-self: end; }
+  body.port .zh { margin-bottom: 0; }
+  body.port .role { font-size: 34px; }
+  body.port .zh { font-size: 20px; }
+  body.port .body { font-size: 17px; padding: 18px 22px 20px; }
+  body.port .model { font-size: 16px; }
+  body.port .bar .t { font-size: 15px; }
+  body.port .human { font-size: 22px; }
+  body.port .cmd { font-size: 19px; padding: 18px 20px; }
+  body.port .foot { flex-direction: column; align-items: stretch; gap: 16px; }
+  body.port .repo { font-size: 18px; }
+  body.port .g1 { width: 600px; height: 600px; left: -260px; top: 380px; }
+  body.port .g2 { width: 520px; height: 520px; right: -220px; top: 720px; opacity: .25; }
+  body.port .g3 { width: 560px; height: 560px; right: -200px; top: -200px; }
+  .facts { display: flex; gap: 12px; flex-wrap: wrap; }
+  .fact { border: 1px solid var(--line); background: rgba(17,23,34,.75); border-radius: 12px; padding: 12px 16px;
+          font-weight: 600; color: var(--muted); }
+  .fact b { color: var(--text); font-weight: 700; margin-right: 6px; }
+  body.land .fact, body.og .fact { font-size: 16px; padding: 10px 14px; }
+  body.port .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  body.port .fact { font-size: 21px; padding: 18px 20px; }
+  .spacer { flex: 1; }
+</style>
+</head>
+<body class="bg">
+<div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+<div class="wrap">
+  <div class="top">
+    <span class="pill"><b>Agent Skill</b> · built on pairmux</span>
+    <span class="pill">open source · MIT</span>
+  </div>
+
+  <div>
+    <h1><span class="a">Ideate.</span> <span class="b">Plan.</span> <span class="c">Build.</span></h1>
+    <p class="sub">Gemini 發想、GPT 規劃、Claude 實作 —— <em>三個 AI 在真實終端接力</em>，你只負責拍板。</p>
+  </div>
+
+  <div class="flow">
+    <div class="card i">
+      <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="t">ideate — agy</span></div>
+      <div class="body">
+        <div class="step">01 · ideate</div>
+        <div class="role">Antigravity</div>
+        <div class="zh">發想 3–5 個方案</div>
+        <span class="model">Gemini 4 Neon / Carbon</span>
+        <div class="ln"><span class="ok">✓</span> 01-ideas.md</div>
+      </div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card p">
+      <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="t">plan — alc claude --codex</span></div>
+      <div class="body">
+        <div class="step">02 · plan &amp; review</div>
+        <div class="role" lang="en">GPT&#8209;6.2&#8209;Astra</div>
+        <div class="zh">規劃步驟、驗收、審查</div>
+        <span class="model">effort: max</span>
+        <div class="ln"><span class="ok">✓</span> 02-plan.md · 04-review.md</div>
+      </div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card b">
+      <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="t">build — claude</span></div>
+      <div class="body">
+        <div class="step">03 · build</div>
+        <div class="role">Claude Opus 5.5</div>
+        <div class="zh">照計畫實作、跑測試</div>
+        <span class="model">effort: medium</span>
+        <div class="ln"><span class="ok">✓</span> code + tests pass</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="facts">
+    <div class="fact"><b>官方 CLI</b>用你自己的登入</div>
+    <div class="fact"><b>2 道人類關卡</b>選點子・核准計畫</div>
+    <div class="fact"><b>交叉審查</b>GPT 審 Claude 的 diff</div>
+    <div class="fact"><b>模型可選</b>Neon / Carbon・Astra</div>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="human"><span class="face">🧑‍💻</span><span><b lang="en">Human&#8209;in&#8209;the&#8209;loop</b><b>：</b>你選點子、核准計畫，任何一個終端都能 <b>pairmux attach</b> 直接接手。</span></div>
+
+  <div class="foot">
+    <div class="cmd"><span class="pr">$</span>npx skills add <span class="pk">treeleaves30760/agy-codex-claude-develop-skills</span></div>
+    <div class="repo">github.com/<b>treeleaves30760</b></div>
+  </div>
+</div>
+<script>
+  document.body.classList.add((location.hash || '#land').slice(1));
+</script>
+</body>
+</html>

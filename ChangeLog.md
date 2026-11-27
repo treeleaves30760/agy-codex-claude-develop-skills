@@ -22,4 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   orchestrator asks once at the start, and `preflight.sh` checks the chosen ids exist.
 - `scripts/install.sh`: one-line `curl … | sh` install to every detected agent (Claude Code, Codex,
   Antigravity) by default, or one agent with `-t`.
+- Install with `npx skills add treeleaves30760/agy-codex-claude-develop-skills` (all three agents with
+  `-a claude-code -a codex -a antigravity`, or one), the one-line shell installer, or a git clone.
+- Promo images (`assets/promo/`: 1200×675, 1080×1350, 1280×640 social preview) rendered from
+  `promo.html` by `render.sh`; README hero image, English summary and FAQ.
 - `preflight.sh`, `brief.sh`, `scripts/validate.sh`, CI.

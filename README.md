@@ -1,43 +1,83 @@
-# agy-codex-claude-develop-skills
+# agy-codex-claude-develop — Gemini 發想、GPT 規劃、Claude 實作的多 AI 開發 Skill
 
-一個 [Agent Skill](https://agentskills.io)：用 [pairmux](https://pairmux.treeleaves30760.com) 開三個真實終端，
-讓三個 coding agent 接力完成一個開發需求——**Gemini 發想、GPT 規劃、Claude 實作**。
+![Ideate with Gemini, plan with GPT, build with Claude — orchestrated through pairmux](assets/promo/og-1280x640.png)
+
+[![CI](https://github.com/treeleaves30760/agy-codex-claude-develop-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/treeleaves30760/agy-codex-claude-develop-skills/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-8b5cf6)
+
+一個開源的 [Agent Skill](https://agentskills.io)（`SKILL.md`）：用 [pairmux](https://pairmux.treeleaves30760.com)
+開三個真實終端，讓三個 AI coding agent 接力完成一個開發需求——**Antigravity（Gemini 4）發想、
+GPT‑6.2‑Astra 規劃與審查、Claude Opus 5.5 實作**。你只要選點子、核准計畫；任何一個終端都能隨時接手。
+支援 Claude Code、Codex CLI、Antigravity CLI 當 orchestrator。
+
+> **English** — A multi-agent development workflow skill. Antigravity CLI (Gemini 4 Neon/Carbon)
+> brainstorms approaches, GPT‑6.2‑Astra (via `alc claude --codex`) writes the implementation plan and
+> reviews the diff, and Claude Code on Opus 5.5 implements it — each in its own real terminal driven by
+> pairmux, with human-in-the-loop gates and live takeover. Official CLIs, your own logins, no API
+> scraping. Install: `npx skills add treeleaves30760/agy-codex-claude-develop-skills`.
 
 ## 快速開始
 
-**1. 安裝 skill**（預設裝到本機偵測到的全部 agent：Claude Code、Codex、Antigravity）
+### 1. 安裝 skill
+
+任選一種。**預設裝到全部**（Claude Code、Codex、Antigravity），也可以只指定其中一個。
+
+**A. npx skills**（[vercel-labs/skills](https://github.com/vercel-labs/skills)，需 Node.js）
 
 ```bash
+# 全部：Claude Code + Codex + Antigravity
+npx skills add treeleaves30760/agy-codex-claude-develop-skills -g -a claude-code -a codex -a antigravity -y
+
+# 只裝一個（換成 codex 或 antigravity）
+npx skills add treeleaves30760/agy-codex-claude-develop-skills -g -a claude-code -y
+```
+
+`-g` 裝到使用者層級（省略則裝進目前專案）；`--copy` 改用複製而非 symlink；`--all` 會裝到 npx skills 支援的所有 agent。
+
+**B. 一行 shell 安裝**（不需 Node.js）
+
+```bash
+# 全部（偵測到的 agent）
 curl -fsSL https://raw.githubusercontent.com/treeleaves30760/agy-codex-claude-develop-skills/main/scripts/install.sh | sh
+
+# 只裝一個（claude-code / codex / agy）
+curl -fsSL https://raw.githubusercontent.com/treeleaves30760/agy-codex-claude-develop-skills/main/scripts/install.sh | sh -s -- -t claude-code
 ```
 
-只裝到某一個 agent：
+**C. git clone**（想追最新版或改 skill）
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/treeleaves30760/agy-codex-claude-develop-skills/main/scripts/install.sh | sh -s -- -t claude-code   # 或 codex / agy
+git clone https://github.com/treeleaves30760/agy-codex-claude-develop-skills
+cd agy-codex-claude-develop-skills
+scripts/install.sh            # 全部；-t claude-code|codex|agy 指定一個；--link 以 symlink 追蹤 checkout
 ```
 
-| `-t` | 安裝位置 |
-|------|----------|
-| `all`（預設） | 下列中家目錄存在者（`~/.claude`、`~/.codex` 或 `~/.agents`、`~/.gemini`） |
-| `claude-code` | `~/.claude/skills/agy-codex-claude-develop/` |
-| `codex` | `~/.agents/skills/agy-codex-claude-develop/` |
-| `agy` | `~/.gemini/config/skills/agy-codex-claude-develop/` |
+| agent | 安裝位置 |
+|-------|----------|
+| Claude Code | `~/.claude/skills/agy-codex-claude-develop/` |
+| Codex CLI | `~/.agents/skills/agy-codex-claude-develop/` |
+| Antigravity（agy） | `~/.gemini/config/skills/agy-codex-claude-develop/` |
 
-**2. 確認工具都在**（只檢查，不會替你安裝或登入）
+建議一併安裝 pairmux 本身的 skill，讓 orchestrator 熟悉 pairmux 操作：
+`npx skills add treeleaves30760/pairmux-skills -g -a claude-code -a codex -a antigravity -y`（或 `pairmux skill install -t all`）。
+
+### 2. 確認工具都在
 
 ```bash
-~/.claude/skills/agy-codex-claude-develop/scripts/preflight.sh
+~/.claude/skills/agy-codex-claude-develop/scripts/preflight.sh   # 只檢查，不會替你安裝或登入
 ```
 
 需要：pairmux ≥ 1.6.0（`uv tool install pairmux`）、`agy`（已登入 Google）、`alc`（已設定 Codex profile，
 `alc models` 列得出 GPT 模型）、Claude Code（帳號可用 Opus 5.5）、git。
 
-**3. 啟動**：在你的專案目錄開啟 orchestrator agent（例如 `claude`），直接說：
+### 3. 啟動
+
+在你的專案目錄開啟 orchestrator agent（例如 `claude`），直接說：
 
 > 用 agy-codex-claude-develop 幫我在這個 repo 加上 ○○，驗收條件是 △△。
 
-想指定模型就一起說，例如：
+想指定模型就一起說：
 
 > 用 agy-codex-claude-develop 做 ○○；發想用 gemini-4-carbon-high，規劃用 gpt-6.2-astra xhigh。
 
@@ -87,11 +127,25 @@ agy      alc claude --codex     claude（Opus 5.5, medium）
 - `pairmux report` 的 note 要等 orchestrator 下次 `send` 給該終端才算已讀；先 send 再 watch。
 - agy 的 sandbox 會擋 pairmux socket，第一次 `pairmux report` 會詢問，選「本對話允許 `pairmux` 開頭指令」。
 
+## FAQ
+
+**這跟直接叫一個 agent 做完有什麼不同？** 三個不同廠牌的模型各做最擅長的事，而且彼此交叉檢查：GPT 審查
+Claude 寫的 diff（實測抓到 Unicode 大小寫轉換的 bug 並退回修正）。每一步都有落地檔案，可追溯、可重跑。
+
+**會違反各家服務條款嗎？** 本 skill 只透過各家官方 CLI、以你本人的登入、在你自己的機器上互動使用，
+等同你自己開三個終端 tab 操作；不擷取 token、不直接呼叫 API、不共用帳號。請自行確認並遵守各服務條款與用量限制。
+
+**一定要三個工具都有嗎？** 是。缺任何一個 `preflight.sh` 會直接告訴你缺什麼；模型可以換，工具角色不變。
+
+**Does it work with Codex or Antigravity as the orchestrator?** Yes — any agent that reads `SKILL.md`
+and can run shell commands. It is tested with Claude Code as the orchestrator.
+
 ## 開發
 
 ```bash
 git clone https://github.com/treeleaves30760/agy-codex-claude-develop-skills && cd agy-codex-claude-develop-skills
 scripts/install.sh --link    # 以 symlink 安裝，改 checkout 立即生效
+assets/promo/render.sh       # 重新產生宣傳圖（需 Google Chrome）
 scripts/validate.sh          # frontmatter、描述 ≤1024 字元、SKILL.md ≤220 行、連結、shell 語法、brief 格式
 ```
 
